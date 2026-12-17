@@ -1,0 +1,29 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+backend/dist/
+frontend/dist/
+
+# Environment variables (never commit real secrets or RPC URLs)
+.env
+.env.*
+!.env.example
+backend/.env
+backend/.env.*
+!backend/.env.example
+frontend/.env
+frontend/.env.*
+!frontend/.env.example
+
+# Keystore files (never commit wallet keystores)
+keystore/
+keystore/*.json
+*keystore*.json
+UTC--*.json
+
+# Logs & OS files
+*.log
+.DS_Store
+Thumbs.db

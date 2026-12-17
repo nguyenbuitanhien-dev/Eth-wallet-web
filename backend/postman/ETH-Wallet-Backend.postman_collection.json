@@ -1,0 +1,602 @@
+{
+  "info": {
+    "_postman_id": "d8f1c7a2-5b6e-4c9a-9f12-7e3a8b4c1029",
+    "name": "ETH Wallet Web - Backend API",
+    "description": "Postman Collection v2.1 kiểm thử toàn bộ API Backend của ETH Wallet Web (Sepolia Testnet). Hãy điền walletA, walletB, txHash trong tab Variables trước khi Run Collection.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3001",
+      "type": "string"
+    },
+    {
+      "key": "walletA",
+      "value": "<DIEN_DIA_CHI_WALLET_A_CO_SEPOLIA_ETH>",
+      "type": "string"
+    },
+    {
+      "key": "walletB",
+      "value": "<DIEN_DIA_CHI_WALLET_B>",
+      "type": "string"
+    },
+    {
+      "key": "txHash",
+      "value": "<DIEN_TX_HASH_SEPOLIA_DA_XAC_NHAN>",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "GET Health Check (Sepolia RPC)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code là 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Trả về status ok, chainId 11155111 và blockNumber', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.status).to.eql('ok');",
+                  "  pm.expect(json.chainId).to.eql('11155111');",
+                  "  pm.expect(json.blockNumber).to.be.a('number');",
+                  "  pm.expect(json.blockNumber).to.be.above(0);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/health",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "health"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Balance",
+      "item": [
+        {
+          "name": "GET Balance - Valid (Wallet A)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code là 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Trả về address checksum, balanceEth và balanceWei', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.address).to.be.a('string').and.match(/^0x[0-9a-fA-F]{40}$/);",
+                  "  pm.expect(json.balanceEth).to.be.a('string');",
+                  "  pm.expect(json.balanceWei).to.be.a('string');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/balance/{{walletA}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "balance", "{{walletA}}"]
+            }
+          }
+        },
+        {
+          "name": "GET Balance - Invalid Address",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code là 400', function () {",
+                  "  pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test('Mã lỗi là INVALID_ADDRESS', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.code).to.eql('INVALID_ADDRESS');",
+                  "  pm.expect(json.message).to.be.a('string').and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/balance/0x123",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "balance", "0x123"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Fees",
+      "item": [
+        {
+          "name": "GET Fees (Gas Limit 21000)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code là 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Trả về maxFeePerGas, maxPriorityFeePerGas và estimatedFeeEth', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.maxFeePerGas).to.be.a('string').and.match(/^\\d+$/);",
+                  "  pm.expect(json.maxPriorityFeePerGas).to.be.a('string').and.match(/^\\d+$/);",
+                  "  pm.expect(json.estimatedFeeEth).to.be.a('string').and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/fees",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "fees"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Prepare",
+      "item": [
+        {
+          "name": "POST Prepare - Valid (Wallet A -> Wallet B)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code là 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Trả về đủ nonce, gas, chainId 11155111, to, valueWei, estimatedFeeEth, totalRequiredEth', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.nonce).to.be.a('number');",
+                  "  pm.expect(json.gasLimit).to.be.a('string');",
+                  "  pm.expect(json.maxFeePerGas).to.be.a('string');",
+                  "  pm.expect(json.maxPriorityFeePerGas).to.be.a('string');",
+                  "  pm.expect(json.chainId).to.eql('11155111');",
+                  "  pm.expect(json.to).to.be.a('string').and.match(/^0x[0-9a-fA-F]{40}$/);",
+                  "  pm.expect(json.valueWei).to.eql('1000000000000000');",
+                  "  pm.expect(json.estimatedFeeEth).to.be.a('string');",
+                  "  pm.expect(json.totalRequiredEth).to.be.a('string');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"from\": \"{{walletA}}\",\n  \"to\": \"{{walletB}}\",\n  \"amountEth\": \"0.001\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/tx/prepare",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "tx", "prepare"]
+            }
+          }
+        },
+        {
+          "name": "POST Prepare - Self Transfer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code là 400', function () {",
+                  "  pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test('Mã lỗi là SELF_TRANSFER', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.code).to.eql('SELF_TRANSFER');",
+                  "  pm.expect(json.message).to.be.a('string').and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"from\": \"0x000000000000000000000000000000000000dEaD\",\n  \"to\": \"0x000000000000000000000000000000000000dEaD\",\n  \"amountEth\": \"0.001\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/tx/prepare",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "tx", "prepare"]
+            }
+          }
+        },
+        {
+          "name": "POST Prepare - Insufficient Funds",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code là 400', function () {",
+                  "  pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test('Mã lỗi là INSUFFICIENT_FUNDS', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.code).to.eql('INSUFFICIENT_FUNDS');",
+                  "  pm.expect(json.message).to.be.a('string').and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"from\": \"0x0000000000000000000000000000000000000002\",\n  \"to\": \"0x000000000000000000000000000000000000dEaD\",\n  \"amountEth\": \"100\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/tx/prepare",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "tx", "prepare"]
+            }
+          }
+        },
+        {
+          "name": "POST Prepare - Invalid Amount (Zero)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code là 400', function () {",
+                  "  pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test('Mã lỗi là INVALID_AMOUNT', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.code).to.eql('INVALID_AMOUNT');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"from\": \"0x0000000000000000000000000000000000000001\",\n  \"to\": \"0x000000000000000000000000000000000000dEaD\",\n  \"amountEth\": \"0\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/tx/prepare",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "tx", "prepare"]
+            }
+          }
+        },
+        {
+          "name": "POST Prepare - Invalid Amount (Negative)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code là 400', function () {",
+                  "  pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test('Mã lỗi là INVALID_AMOUNT', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.code).to.eql('INVALID_AMOUNT');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"from\": \"0x0000000000000000000000000000000000000001\",\n  \"to\": \"0x000000000000000000000000000000000000dEaD\",\n  \"amountEth\": \"-0.5\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/tx/prepare",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "tx", "prepare"]
+            }
+          }
+        },
+        {
+          "name": "POST Prepare - Forbidden Secret Field",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code là 400', function () {",
+                  "  pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test('Mã lỗi là FORBIDDEN_SECRET_FIELD và không lặp lại giá trị bí mật', function () {",
+                  "  const text = pm.response.text();",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.code).to.eql('FORBIDDEN_SECRET_FIELD');",
+                  "  pm.expect(text).to.not.include('fake_test_secret_value_do_not_echo');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"from\": \"0x0000000000000000000000000000000000000001\",\n  \"to\": \"0x000000000000000000000000000000000000dEaD\",\n  \"amountEth\": \"0.001\",\n  \"privateKey\": \"fake_test_secret_value_do_not_echo\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/tx/prepare",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "tx", "prepare"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Send",
+      "item": [
+        {
+          "name": "POST Send - Invalid Signed Tx",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code là 400', function () {",
+                  "  pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test('Mã lỗi là INVALID_SIGNED_TX', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.code).to.eql('INVALID_SIGNED_TX');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"signedTransaction\": \"0x1234\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/tx/send",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "tx", "send"]
+            }
+          }
+        },
+        {
+          "name": "POST Send - Wrong ChainId (Chain 1)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code là 400', function () {",
+                  "  pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test('Mã lỗi là WRONG_CHAIN', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.code).to.eql('WRONG_CHAIN');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"signedTransaction\": \"0x02f86b0180830f4240843b9aca0082520894000000000000000000000000000000000000dead8203e880c001a01bb5d5ea8eb2c517dc63f0a4dd50da8b0b0a148df40d420d33f6d59ac24d1392a04ec1e35d2323e1379f6e9b16abb10577434799869c3a0900dd169ce1b5058ad3\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/tx/send",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "tx", "send"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Tx status",
+      "item": [
+        {
+          "name": "GET Tx Status - Confirmed",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code là 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Trả về status confirmed, blockNumber, gasUsed và explorerUrl', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.status).to.eql('confirmed');",
+                  "  pm.expect(json.blockNumber).to.be.a('number');",
+                  "  pm.expect(json.gasUsed).to.be.a('string');",
+                  "  pm.expect(json.explorerUrl).to.include('https://sepolia.etherscan.io/tx/');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tx/{{txHash}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "tx", "{{txHash}}"]
+            }
+          }
+        },
+        {
+          "name": "GET Tx Status - Not Found (All Zeros)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code là 404', function () {",
+                  "  pm.response.to.have.status(404);",
+                  "});",
+                  "pm.test('Mã lỗi là TX_NOT_FOUND', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.code).to.eql('TX_NOT_FOUND');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tx/0x0000000000000000000000000000000000000000000000000000000000000000",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "tx", "0x0000000000000000000000000000000000000000000000000000000000000000"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "CORS",
+      "item": [
+        {
+          "name": "GET Health - Forbidden Origin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code là 403', function () {",
+                  "  pm.response.to.have.status(403);",
+                  "});",
+                  "pm.test('Mã lỗi là CORS_FORBIDDEN', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.code).to.eql('CORS_FORBIDDEN');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "https://evil.example.com"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/health",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "health"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

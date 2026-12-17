@@ -1,0 +1,44 @@
+@import "tailwindcss";
+
+@theme {
+  /* Màu sắc từ Figma Variables */
+  --color-bg: #0e0f14;
+  --color-surface: #1a1c25;
+  --color-raised: #222532;
+  --color-border: #303444;
+  --color-text: #f4f5fa;
+  --color-muted: #a4a9bc;
+  --color-ink: #0e0f14;
+  --color-purple: #7c5cff;
+  --color-hover: #9378ff;
+  --color-cyan: #22d3ee;
+  --color-success: #22c55e;
+  --color-error: #ef4444;
+  --color-danger-bg: #2c1921;
+
+  /* Kiểu chữ từ Figma Text Styles */
+  --font-sans: "Be Vietnam Pro", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Bo góc từ Figma Variables */
+  --radius-card: 16px;
+
+  /* Khoảng cách lưới 8px từ Figma */
+  --spacing-4: 4px;
+  --spacing-8: 8px;
+  --spacing-16: 16px;
+  --spacing-24: 24px;
+  --spacing-32: 32px;
+  --spacing-48: 48px;
+  --spacing-56: 56px;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-sans);
+    min-height: 100dvh;
+  }
+}
